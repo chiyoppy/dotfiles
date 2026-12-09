@@ -2,14 +2,22 @@
 # zshrc
 #
 
+# Profiling: `ZPROF=1 zsh -i -c exit` prints where startup time goes
+[[ -n "$ZPROF" ]] && zmodload zsh/zprof
+
+# Keep PATH / fpath free of duplicates
+typeset -U path fpath
+
 # Import environment specific zshrc
 [ -f ~/.zshrc_env ] && source ~/.zshrc_env
 
 # Import common zshrc
-[ -f ~/.zshrc_env ] && source ~/.zshrc_common
+[ -f ~/.zshrc_common ] && source ~/.zshrc_common
 
 # Import local zshrc
 [ -f ~/.zshrc_local ] && source ~/.zshrc_local
 
-test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
+# iTerm2 Shell Integration
+[ -f ~/.iterm2_shell_integration.zsh ] && source ~/.iterm2_shell_integration.zsh
 
+[[ -n "$ZPROF" ]] && zprof
