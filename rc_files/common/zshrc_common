@@ -7,6 +7,7 @@ SPROMPT="%r is correct? [n,y,a,e]: "
 
 # display git info
 autoload -Uz vcs_info
+zstyle ':vcs_info:*' enable git  # skip svn/hg/bzr/... checks on every prompt
 zstyle ':vcs_info:*' formats '[%b]'
 zstyle ':vcs_info:*' actionformats '[%b|%a]'
 precmd () {
@@ -15,6 +16,18 @@ precmd () {
     [[ -n "$vcs_info_msg_0_" ]] && psvar[1]="$vcs_info_msg_0_"
 }
 RPROMPT="%1(v|%F{green}%1v%f|)"
+
+# completion
+# Full check of the dump (slow) at most once a day; otherwise trust the cache.
+autoload -Uz compinit
+_zcompdump_fresh=(~/.zcompdump(N.mh-24))
+if (( $#_zcompdump_fresh )); then
+  compinit -C
+else
+  compinit
+  touch ~/.zcompdump
+fi
+unset _zcompdump_fresh
 
 # coloring
 export TERM=xterm-256color

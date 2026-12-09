@@ -1,5 +1,4 @@
-# iTerm2 Shell Integration
-test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
+# zshrc for mac
 
 # alias
 alias rm=trash
@@ -7,32 +6,49 @@ alias ls="ls -G"
 alias "flushdns=sudo killall -HUP mDNSResponder"
 
 # Homebrew
-test -e "/opt/homebrew/bin/brew" && eval "$(/opt/homebrew/bin/brew shellenv)"
-export PATH=/usr/local/bin:/usr/local/sbin:$PATH
+# Same result as `eval "$(brew shellenv)"`, without spawning brew on every shell.
+for _brew_prefix in /opt/homebrew /usr/local $HOME/.homebrew; do
+  if [[ -x $_brew_prefix/bin/brew ]]; then
+    export HOMEBREW_PREFIX=$_brew_prefix
+    export HOMEBREW_CELLAR=$_brew_prefix/Cellar
+    if [[ $_brew_prefix == /usr/local ]]; then
+      export HOMEBREW_REPOSITORY=/usr/local/Homebrew
+    else
+      export HOMEBREW_REPOSITORY=$_brew_prefix
+    fi
+    path=($_brew_prefix/bin $_brew_prefix/sbin $path)
+    export MANPATH="$_brew_prefix/share/man${MANPATH+:$MANPATH}:"
+    export INFOPATH="$_brew_prefix/share/info:${INFOPATH:-}"
+    fpath=($_brew_prefix/share/zsh-completions $_brew_prefix/share/zsh/site-functions $fpath)
+    break
+  fi
+done
+unset _brew_prefix
+path=(/usr/local/bin /usr/local/sbin $path)
 export HOMEBREW_AUTO_UPDATE_SECS=3000
 
-# golang
+# golang (GOPATH is fixed here, so no need to ask `go env`)
 export GOPATH=$HOME/go
-export PATH=$PATH:$(go env GOPATH)/bin
+path+=($GOPATH/bin)
 
 # PHP composer
-export PATH=~/.composer/vendor/bin:$PATH
+path=(~/.composer/vendor/bin $path)
 
-# rbenv
-if which rbenv > /dev/null; then eval "$(rbenv init -)"; fi
-
-# zsh completions
-if type brew &>/dev/null; then
-  FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
-
-  autoload -Uz compinit
-  compinit
+# rbenv: put shims on PATH now, run the full `rbenv init` only on first use of `rbenv`
+if [[ -d ~/.rbenv/shims ]] || (( $+commands[rbenv] )); then
+  export RBENV_SHELL=zsh
+  path=(${RBENV_ROOT:-$HOME/.rbenv}/shims $path)
+  rbenv() {
+    unfunction rbenv
+    eval "$(command rbenv init - --no-rehash zsh)"
+    rbenv "$@"
+  }
 fi
 
 # peco
 function peco-select-history() {
     local tac
-    if which tac > /dev/null; then
+    if (( $+commands[tac] )); then
         tac="tac"
     else
         tac="tail -r"
