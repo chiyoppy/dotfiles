@@ -1,5 +1,10 @@
 #!/bin/bash
 
+if [[ $(uname -s) != Darwin ]]; then
+  echo "These dotfiles require macOS." >&2
+  exit 1
+fi
+
 RCFILES_DIR=~/.dotfiles/rc_files/
 
 function link_rc_files() {
@@ -23,19 +28,5 @@ function link_rc_files() {
   done
 }
 
-
-# Common
 link_rc_files common
-
-# Run OS specific link script
-case ${OSTYPE} in
-  darwin*)
-    # for Mac
-    link_rc_files mac
-  ;;
-  linux*)
-    # for Linux
-    link_rc_files linux
-  ;;
-  *)
-esac
+link_rc_files mac
