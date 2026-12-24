@@ -1,7 +1,7 @@
 dotfiles
 ========
 
-This is my dotfiles.
+My dotfiles for macOS only.
 
 ## Requirements
 
@@ -10,21 +10,18 @@ This is my dotfiles.
 - Vim >~ 7.4
 - git >  2.0
 
-NOTE: I usually use this dotfiles on Mac OS X. There may be some problems in other systems.
-
 ## How to install
 
 Clone this repository and run `bootstrap.sh`.
 
 ```bash
 $ cd
-$ git clone ${REPOSITORY_PATH} .dotfiles
+$ git clone https://github.com/chiyoppy/dotfiles.git .dotfiles
 $ cd .dotfiles
 
 # then just run bootstrap.sh
 $ ./bootstrap.sh
 
-# when MacOS
 $ cd homebrew
 $ brew bundle
 ```

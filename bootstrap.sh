@@ -1,7 +1,7 @@
-#/bin/zsh
+#!/bin/bash
 
 # Link rc-files
-./scripts/link_rc_files.sh
+./scripts/link_rc_files.sh || exit 1
 
 # Generate gitconfig_local
 ./scripts/generate_gitconfig_local.sh
